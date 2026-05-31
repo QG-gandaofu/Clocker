@@ -4,6 +4,7 @@ export interface Exercise {
   id: string;
   name: string;
   note: string;
+  weight: string;
   reps_per_set: number;
   num_sets: number;
   rest_seconds: number;
@@ -15,6 +16,7 @@ export interface Exercise {
 export interface CreateExerciseInput {
   name: string;
   note?: string;
+  weight?: string;
   reps_per_set: number;
   num_sets: number;
   rest_seconds: number;
@@ -24,6 +26,7 @@ export interface UpdateExerciseInput {
   id: string;
   name?: string;
   note?: string;
+  weight?: string;
   reps_per_set?: number;
   num_sets?: number;
   rest_seconds?: number;
@@ -140,5 +143,5 @@ export const queues = {
 };
 
 export const exportData = {
-  all: () => invoke<string>("export_data"),
+  all: (start_date?: string, end_date?: string) => invoke<string>("export_data", { startDate: start_date ?? null, endDate: end_date ?? null }),
 };

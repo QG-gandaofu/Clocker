@@ -67,6 +67,7 @@ export default function WorkoutSessionPage() {
   const [paused, setPaused] = useState(false);
   const [pausedRestRemaining, setPausedRestRemaining] = useState(0);
   const [progressWidth, setProgressWidth] = useState(0);
+  const [setInfo, setSetInfo] = useState<{ exerciseName: string; setNumber: number; duration: number; restActual?: number } | null>(null);
 
   const exerciseTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const beepedRef = useRef(false);
@@ -400,26 +401,56 @@ export default function WorkoutSessionPage() {
   }
 
   if (!showReady && phase === "finished") {
+    const totalSets = session!.exercises.reduce((s, e) => s + e.sets.length, 0);
     return (
       <div style={{
         display: "flex", flexDirection: "column", alignItems: "center",
-        minHeight: "calc(100dvh - 80px)", padding: "40px 24px",
+        minHeight: "calc(100dvh - 80px)", padding: "24px",
       }}>
-        {/* Spacer to center content */}
-        <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16 }}>
-          <span className="material-symbols-outlined" style={{ fontSize: 72, color: "var(--md-sys-color-primary)" }}>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, marginTop: 20 }}>
+          <span className="material-symbols-outlined" style={{ fontSize: 64, color: "var(--md-sys-color-primary)" }}>
             check_circle
           </span>
           <h2 style={{ fontSize: 26, fontWeight: 600 }}>训练完成!</h2>
-          <p style={{ color: "var(--md-sys-color-on-surface-variant)", fontSize: 15 }}>
-            运动 {formatTimer(session!.total_exercise_seconds)} · 休息 {formatTimer(session!.total_rest_seconds)}
+          <p style={{ color: "var(--md-sys-color-on-surface-variant)", fontSize: 14 }}>
+            运动 {formatTimer(session!.total_exercise_seconds)} · 休息 {formatTimer(session!.total_rest_seconds)} · 共{totalSets}组
           </p>
         </div>
 
-        {/* Buttons at bottom */}
+        {/* Exercise breakdown */}
+        <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 8, marginTop: 24 }}>
+          {session!.exercises.map((ex) => {
+            const completed = ex.sets.filter(st => st.status === "completed");
+            const avgDuration = completed.length > 0
+              ? Math.round(completed.reduce((s, st) => s + (st.duration_seconds ?? 0), 0) / completed.length)
+              : 0;
+            const avgRest = completed.length > 0
+              ? Math.round(completed.reduce((s, st) => s + (st.rest_seconds_actual ?? 0), 0) / completed.length)
+              : 0;
+            return (
+              <div key={ex.id} style={{
+                background: "var(--md-sys-color-surface-container)",
+                borderRadius: 12, padding: "12px 16px",
+              }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span style={{ fontWeight: 500 }}>{ex.exercise_name}</span>
+                  <span style={{ fontSize: 13, color: "var(--md-sys-color-on-surface-variant)" }}>
+                    {completed.length}/{ex.num_sets} 组
+                  </span>
+                </div>
+                <div style={{ display: "flex", gap: 16, marginTop: 6, fontSize: 12, color: "var(--md-sys-color-on-surface-variant)" }}>
+                  {avgDuration > 0 && <span>平均 {avgDuration}秒/组</span>}
+                  {avgRest > 0 && <span>平均休息 {avgRest}秒</span>}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
         <div style={{
-          width: "100%", display: "flex", flexDirection: "column", gap: 12,
-          paddingBottom: "calc(16px + env(safe-area-inset-bottom))",
+          width: "100%", flex: 1, display: "flex", flexDirection: "column",
+          justifyContent: "flex-end", gap: 12,
+          paddingBottom: "calc(16px + env(safe-area-inset-bottom))", marginTop: 24,
         }}>
           <md-filled-button
             style={{ width: "100%", height: 56, fontSize: 18, borderRadius: 28 }}
@@ -633,8 +664,12 @@ export default function WorkoutSessionPage() {
                 return <div key={si} style={{
                   width: 28, height: 24, borderRadius: 6,
                   display: "flex", alignItems: "center", justifyContent: "center",
-                  fontSize: 11, fontWeight: 600,
+                  fontSize: 11, fontWeight: 600, cursor: "pointer",
                   background: bg, color: fg,
+                }} onClick={() => {
+                  if (set?.duration_seconds != null) {
+                    setSetInfo({ exerciseName: ex.exercise_name, setNumber: si + 1, duration: set.duration_seconds, restActual: set.rest_seconds_actual ?? undefined });
+                  }
                 }}>
                   {si + 1}
                 </div>;
@@ -686,6 +721,16 @@ export default function WorkoutSessionPage() {
           display: "flex", flexDirection: "column", gap: 8,
           userSelect: "none", WebkitUserSelect: "none",
         }}>
+          {/* Queue position indicator */}
+          {session && currentEx && (
+            <div style={{
+              textAlign: "center", fontSize: 12,
+              color: "var(--md-sys-color-on-surface-variant)",
+              paddingBottom: 4,
+            }}>
+              第 {currentExIdx + 1}/{session.exercises.length} 项 · 第 {currentSetIdx + 1}/{currentEx.num_sets} 组
+            </div>
+          )}
           {/* Row 1: unlock + pause */}
           <div style={{ display: "flex", gap: 8 }}>
             {/* Unlock button */}
@@ -806,6 +851,39 @@ export default function WorkoutSessionPage() {
               )}
             </div>
           )}
+        </div>
+      )}
+
+      {/* Set info popup */}
+      {setInfo && (
+        <div style={{
+          position: "fixed", inset: 0, background: "rgba(0,0,0,0.3)",
+          display: "flex", alignItems: "center", justifyContent: "center", zIndex: 200,
+        }} onClick={() => setSetInfo(null)}>
+          <div style={{
+            background: "var(--md-sys-color-surface)", borderRadius: 16,
+            padding: "24px 28px", maxWidth: 280, width: "90%",
+            boxShadow: "0 8px 32px rgba(0,0,0,0.2)",
+          }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 12 }}>
+              {setInfo.exerciseName} · 第{setInfo.setNumber}组
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 14 }}>
+              <div style={{ display: "flex", justifyContent: "space-between" }}>
+                <span style={{ color: "var(--md-sys-color-on-surface-variant)" }}>用时</span>
+                <span style={{ fontWeight: 500 }}>{formatTimer(setInfo.duration)}</span>
+              </div>
+              {setInfo.restActual != null && (
+                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <span style={{ color: "var(--md-sys-color-on-surface-variant)" }}>休息</span>
+                  <span style={{ fontWeight: 500 }}>{formatTimer(setInfo.restActual)}</span>
+                </div>
+              )}
+            </div>
+            <div style={{ marginTop: 16, textAlign: "center" }}>
+              <md-filled-tonal-button onClick={() => setSetInfo(null)} style={{ minWidth: 90 }}>关闭</md-filled-tonal-button>
+            </div>
+          </div>
         </div>
       )}
     </div>

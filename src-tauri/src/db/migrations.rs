@@ -72,5 +72,11 @@ pub fn run_migrations(conn: &Connection) -> Result<(), rusqlite::Error> {
     )
     .ok();
 
+    // Add weight column to exercises if it doesn't exist
+    conn.execute_batch(
+        "ALTER TABLE exercises ADD COLUMN weight TEXT NOT NULL DEFAULT '';",
+    )
+    .ok();
+
     Ok(())
 }

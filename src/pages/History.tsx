@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { workouts, exportData } from "../lib/commands";
 import type { SessionSummary, WorkoutSession } from "../lib/commands";
 import { formatDuration, formatDate, formatDateTime } from "../lib/utils";
+import EmptyState from "../components/EmptyState";
 
 export default function History() {
   const [sessions, setSessions] = useState<SessionSummary[]>([]);
@@ -9,6 +10,9 @@ export default function History() {
   const [editing, setEditing] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [exporting, setExporting] = useState(false);
+  const [exportStart, setExportStart] = useState("");
+  const [exportEnd, setExportEnd] = useState("");
+  const [showDateFilter, setShowDateFilter] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -35,14 +39,32 @@ export default function History() {
   const handleExport = async () => {
     setExporting(true);
     try {
-      const json = await exportData.all();
+      // Show date filter if not already shown
+      if (!showDateFilter) {
+        const alreadyHasFilter = exportStart || exportEnd;
+        if (!alreadyHasFilter) {
+          setShowDateFilter(true);
+          setExporting(false);
+          return;
+        }
+      }
+      const json = await exportData.all(
+        exportStart || undefined,
+        exportEnd || undefined,
+      );
       const dataUrl = `data:application/json;charset=utf-8,${encodeURIComponent(json)}`;
       const a = document.createElement("a");
       a.href = dataUrl;
-      a.download = `clocker-export-${new Date().toISOString().slice(0, 10)}.json`;
+      const dateStr = exportStart && exportEnd
+        ? `${exportStart}_${exportEnd}`
+        : exportStart || exportEnd || new Date().toISOString().slice(0, 10);
+      a.download = `clocker-export-${dateStr}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
+      setShowDateFilter(false);
+      setExportStart("");
+      setExportEnd("");
     } catch (e) {
       console.error(e);
     }
@@ -102,9 +124,42 @@ export default function History() {
         </div>
       </div>
 
-      {sessions.length === 0 && (
-        <div style={{ textAlign: "center", padding: 40, color: "var(--md-sys-color-on-surface-variant)" }}>
-          <p>暂无训练记录</p>
+      {sessions.length === 0 && <EmptyState type="history" message="暂无训练记录" />}
+
+      {(showDateFilter || exportStart || exportEnd) && (
+        <div style={{
+          background: "var(--md-sys-color-surface-container)",
+          borderRadius: 12, padding: 16,
+          display: "flex", flexDirection: "column", gap: 12,
+        }}>
+          <div style={{ display: "flex", gap: 12 }}>
+            <md-outlined-text-field
+              label="开始日期"
+              type="date"
+              value={exportStart}
+              onInput={(e: any) => setExportStart(e.target.value)}
+              style={{ flex: 1 }}
+            />
+            <md-outlined-text-field
+              label="结束日期"
+              type="date"
+              value={exportEnd}
+              onInput={(e: any) => setExportEnd(e.target.value)}
+              style={{ flex: 1 }}
+            />
+          </div>
+          <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+            <md-filled-tonal-button onClick={() => {
+              setShowDateFilter(false);
+              setExportStart("");
+              setExportEnd("");
+            }} style={{ minWidth: 90 }}>
+              取消
+            </md-filled-tonal-button>
+            <md-filled-tonal-button onClick={handleExport} disabled={exporting || (!exportStart && !exportEnd)} style={{ minWidth: 90 }}>
+              {exporting ? "导出中..." : "确认导出"}
+            </md-filled-tonal-button>
+          </div>
         </div>
       )}
 
@@ -148,9 +203,7 @@ export default function History() {
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {sessions.length === 0 ? (
-            <div style={{ textAlign: "center", padding: 40, color: "var(--md-sys-color-on-surface-variant)" }}>
-              <p>暂无训练记录</p>
-            </div>
+            <EmptyState type="history" message="暂无训练记录" />
           ) : (
             sessions.map((s) => {
               const isSelected = selected.has(s.id);

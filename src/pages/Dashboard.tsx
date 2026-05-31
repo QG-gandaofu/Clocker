@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { exercises, workouts, queues } from "../lib/commands";
 import type { Exercise, WorkoutQueue } from "../lib/commands";
 import { formatTimer } from "../lib/utils";
+import EmptyState from "../components/EmptyState";
 
 type Mode = "queue" | "single" | null;
 
@@ -25,7 +26,7 @@ export default function Dashboard() {
   });
   const [exerciseList, setExerciseList] = useState<Exercise[]>([]);
   const [queueList, setQueueList] = useState<WorkoutQueue[]>([]);
-  const [todayStats, setTodayStats] = useState({ exercise: 0, rest: 0 });
+  const [todayStats, setTodayStats] = useState({ exercise: 0, rest: 0, sessions: 0, sets: 0 });
 
   const load = useCallback(() => {
     exercises.list().then(setExerciseList).catch(console.error);
@@ -36,6 +37,8 @@ export default function Dashboard() {
       setTodayStats({
         exercise: todaySessions.reduce((s, c) => s + c.total_exercise_seconds, 0),
         rest: todaySessions.reduce((s, c) => s + c.total_rest_seconds, 0),
+        sessions: todaySessions.length,
+        sets: todaySessions.reduce((s, c) => s + c.set_count, 0),
       });
     }).catch(console.error);
   }, []);
@@ -113,6 +116,28 @@ export default function Dashboard() {
             borderRadius: 16, padding: 16,
           }}>
             <span style={{ fontSize: 28, fontWeight: 700, color: "var(--md-sys-color-on-surface)" }}>
+              {todayStats.sessions}
+            </span>
+            <div style={{ fontSize: 12, color: "var(--md-sys-color-on-surface-variant)", marginTop: 2 }}>
+              今日训练
+            </div>
+          </div>
+          <div style={{
+            background: "var(--md-sys-color-surface-container)",
+            borderRadius: 16, padding: 16,
+          }}>
+            <span style={{ fontSize: 28, fontWeight: 700, color: "var(--md-sys-color-on-surface)" }}>
+              {todayStats.sets}
+            </span>
+            <div style={{ fontSize: 12, color: "var(--md-sys-color-on-surface-variant)", marginTop: 2 }}>
+              今日组数
+            </div>
+          </div>
+          <div style={{
+            background: "var(--md-sys-color-surface-container)",
+            borderRadius: 16, padding: 16,
+          }}>
+            <span style={{ fontSize: 28, fontWeight: 700, color: "var(--md-sys-color-on-surface)" }}>
               {formatTimer(todayStats.rest)}
             </span>
             <div style={{ fontSize: 12, color: "var(--md-sys-color-on-surface-variant)", marginTop: 2 }}>
@@ -179,17 +204,11 @@ export default function Dashboard() {
             </div>
 
             {queueList.length === 0 ? (
-              <div style={{
-                textAlign: "center", padding: 32,
-                color: "var(--md-sys-color-on-surface-variant)", fontSize: 13,
-                background: "var(--md-sys-color-surface-container)",
-                borderRadius: 16,
-              }}>
-                <p>暂无队列</p>
-                <md-filled-tonal-button onClick={() => navigate("/exercises")} style={{ marginTop: 12, minWidth: 120 }}>
-                  新建队列
-                </md-filled-tonal-button>
-              </div>
+              <EmptyState
+                type="queue"
+                message="暂无训练队列"
+                action={{ label: "新建队列", onClick: () => navigate("/exercises") }}
+              />
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 {queueList.map((q) => (
@@ -229,16 +248,11 @@ export default function Dashboard() {
             </div>
 
             {exerciseList.length === 0 ? (
-              <div style={{
-                textAlign: "center", padding: 32,
-                color: "var(--md-sys-color-on-surface-variant)", fontSize: 13,
-                background: "var(--md-sys-color-surface-container)", borderRadius: 16,
-              }}>
-                <p>还没有运动项目</p>
-                <md-filled-tonal-button onClick={() => navigate("/exercises")} style={{ marginTop: 12, minWidth: 130 }}>
-                  添加运动项目
-                </md-filled-tonal-button>
-              </div>
+              <EmptyState
+                type="exercise"
+                message="还没有运动项目"
+                action={{ label: "添加运动项目", onClick: () => navigate("/exercises") }}
+              />
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 {exerciseList.map((ex) => (

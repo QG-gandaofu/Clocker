@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { exercises as api, queues as queuesApi } from "../lib/commands";
 import type { Exercise, WorkoutQueue } from "../lib/commands";
+import EmptyState from "../components/EmptyState";
 
 function ExerciseForm({
   initial,
@@ -8,10 +10,11 @@ function ExerciseForm({
   onCancel,
 }: {
   initial?: Exercise;
-  onSave: (data: { name: string; note: string; reps_per_set: number; num_sets: number; rest_seconds: number }) => void;
+  onSave: (data: { name: string; note: string; weight: string; reps_per_set: number; num_sets: number; rest_seconds: number }) => void;
   onCancel: () => void;
 }) {
   const [name, setName] = useState(initial?.name ?? "");
+  const [weight, setWeight] = useState(initial?.weight ?? "");
   const [reps, setReps] = useState(String(initial?.reps_per_set ?? ""));
   const [sets, setSets] = useState(String(initial?.num_sets ?? ""));
   const [rest, setRest] = useState(String(initial?.rest_seconds ?? ""));
@@ -21,6 +24,7 @@ function ExerciseForm({
     onSave({
       name: name.trim(),
       note: "",
+      weight: weight.trim(),
       reps_per_set: parseInt(reps),
       num_sets: parseInt(sets),
       rest_seconds: parseInt(rest),
@@ -38,6 +42,14 @@ function ExerciseForm({
         value={name}
         onInput={(e: any) => setName(e.target.value)}
         style={{ width: "100%" }}
+      />
+
+      <md-outlined-text-field
+        label="重量（可选）"
+        value={weight}
+        onInput={(e: any) => setWeight(e.target.value)}
+        style={{ width: "100%" }}
+        supportingText="例如 20kg, 50lbs"
       />
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
@@ -221,7 +233,7 @@ function CreateQueueForm({
             >
               <span style={{ fontWeight: 500 }}>{ex.name}</span>
               <span style={{ fontSize: 12, color: "var(--md-sys-color-on-surface-variant)" }}>
-                {ex.reps_per_set} 个 · 组休 {ex.rest_seconds}秒
+                {ex.reps_per_set} 个 · 组休 {ex.rest_seconds}秒{ex.weight ? ` · ${ex.weight}` : ""}
               </span>
             </div>
           ))}
@@ -239,6 +251,7 @@ function CreateQueueForm({
 }
 
 export default function Exercises() {
+  const navigate = useNavigate();
   const [list, setList] = useState<Exercise[]>([]);
   const [queueList, setQueueList] = useState<WorkoutQueue[]>([]);
   const [showForm, setShowForm] = useState(false);
@@ -337,10 +350,7 @@ export default function Exercises() {
         </div>
 
         {list.length === 0 && (
-          <div style={{ textAlign: "center", padding: 40, color: "var(--md-sys-color-on-surface-variant)" }}>
-            <p>暂无运动项目</p>
-            <p style={{ fontSize: 13, marginTop: 8 }}>添加运动项目后，可以创建队列按顺序训练</p>
-          </div>
+          <EmptyState type="exercise" message="暂无运动项目，添加第一个吧" />
         )}
 
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -356,13 +366,17 @@ export default function Exercises() {
                 alignItems: "center",
               }}
             >
-              <div>
-                <div style={{ fontWeight: 500 }}>{ex.name}</div>
-                <div style={{ fontSize: 13, color: "var(--md-sys-color-on-surface-variant)", marginTop: 4 }}>
-                  {ex.reps_per_set} 个 × {ex.num_sets} 组 · 休息 {ex.rest_seconds}秒
+                <div>
+                  <div style={{ fontWeight: 500 }}>{ex.name}</div>
+                  <div style={{ fontSize: 13, color: "var(--md-sys-color-on-surface-variant)", marginTop: 4 }}>
+                    {ex.reps_per_set} 个 × {ex.num_sets} 组 · 休息 {ex.rest_seconds}秒
+                    {ex.weight && <span> · 重量 {ex.weight}</span>}
+                  </div>
                 </div>
-              </div>
               <div style={{ display: "flex", gap: 4 }}>
+                <md-icon-button onClick={() => navigate("/stats")}>
+                  <span className="material-symbols-outlined">bar_chart</span>
+                </md-icon-button>
                 <md-icon-button onClick={() => setEditing(ex)}>
                   <span className="material-symbols-outlined">edit</span>
                 </md-icon-button>
@@ -386,11 +400,10 @@ export default function Exercises() {
         </div>
 
         {queueList.length === 0 ? (
-          <div style={{ textAlign: "center", padding: 24, color: "var(--md-sys-color-on-surface-variant)", fontSize: 13 }}>
-            {list.length === 0
-              ? <p>请先添加运动项目</p>
-              : <p>点击"新建队列"创建训练序列</p>}
-          </div>
+          <EmptyState
+            type="queue"
+            message={list.length === 0 ? "请先添加运动项目" : '点击"新建队列"创建训练序列'}
+          />
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {queueList.map((q) => (

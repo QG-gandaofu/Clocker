@@ -5,6 +5,7 @@ pub struct Exercise {
     pub id: String,
     pub name: String,
     pub note: String,
+    pub weight: String,
     pub reps_per_set: i64,
     pub num_sets: i64,
     pub rest_seconds: i64,
@@ -17,6 +18,7 @@ pub struct Exercise {
 pub struct CreateExercise {
     pub name: String,
     pub note: Option<String>,
+    pub weight: Option<String>,
     pub reps_per_set: i64,
     pub num_sets: i64,
     pub rest_seconds: i64,
@@ -27,6 +29,7 @@ pub struct UpdateExercise {
     pub id: String,
     pub name: Option<String>,
     pub note: Option<String>,
+    pub weight: Option<String>,
     pub reps_per_set: Option<i64>,
     pub num_sets: Option<i64>,
     pub rest_seconds: Option<i64>,

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { workouts } from "../lib/commands";
 import type { ExerciseStats } from "../lib/commands";
 import { formatDuration } from "../lib/utils";
+import EmptyState from "../components/EmptyState";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell,
 } from "recharts";
@@ -49,7 +50,9 @@ export default function Stats() {
         </button>
       </div>
 
-      {/* Summary cards */}
+      {stats.length === 0 && <EmptyState type="stats" message="还没有训练数据，开始训练吧" />}
+
+      {stats.length > 0 && (
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
         <div style={{
           background: "var(--md-sys-color-surface-container)", borderRadius: 12, padding: 12, textAlign: "center",
@@ -74,6 +77,7 @@ export default function Stats() {
           <div style={{ fontSize: 12, color: "var(--md-sys-color-on-surface-variant)" }}>总运动时长</div>
         </div>
       </div>
+      )}
 
       {/* Chart */}
       {stats.length > 0 && (
@@ -130,7 +134,10 @@ export default function Stats() {
         <h3 style={{ fontSize: 14, fontWeight: 500, color: "var(--md-sys-color-on-surface-variant)" }}>
           各项目详情
         </h3>
-        {stats.map((s, idx) => (
+        {stats.map((s, idx) => {
+          const avgDurationPerSet = s.total_sets > 0 ? Math.round(s.total_exercise_seconds / s.total_sets) : 0;
+          const avgRestPerSet = s.total_sets > 0 ? Math.round(s.total_rest_seconds / s.total_sets) : 0;
+          return (
           <div key={s.exercise_id} style={{
             background: "var(--md-sys-color-surface-container)",
             borderRadius: 12, padding: 12,
@@ -152,12 +159,14 @@ export default function Stats() {
               <div style={{ fontWeight: 500, fontSize: 14 }}>
                 {formatDuration(s.total_exercise_seconds)}
               </div>
-              <div style={{ fontSize: 11, color: "var(--md-sys-color-on-surface-variant)" }}>
-                休息 {formatDuration(s.total_rest_seconds)}
+              <div style={{ fontSize: 11, color: "var(--md-sys-color-on-surface-variant)", lineHeight: 1.4 }}>
+                均组 {formatDuration(avgDurationPerSet)}<br />
+                均休 {formatDuration(avgRestPerSet)}
               </div>
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { exercises as api, queues as queuesApi, workouts } from "../lib/commands";
 import type { Exercise, WorkoutQueue } from "../lib/commands";
+import EmptyState from "../components/EmptyState";
 
 function CreateQueueForm({ onDone }: { onDone: () => void }) {
   const [name, setName] = useState("");
@@ -174,10 +175,7 @@ export default function QueueManage() {
       </div>
 
       {queueList.length === 0 && (
-        <div style={{ textAlign: "center", padding: 40, color: "var(--md-sys-color-on-surface-variant)" }}>
-          <p>暂无运动队列</p>
-          <p style={{ fontSize: 13, marginTop: 8 }}>创建一个队列来按顺序做多个运动</p>
-        </div>
+        <EmptyState type="queue" message="暂无运动队列，创建一个队列来按顺序做多个运动" />
       )}
 
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
