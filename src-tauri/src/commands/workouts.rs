@@ -219,7 +219,7 @@ pub fn complete_set(db: State<Database>, set_id: String) -> Result<(), String> {
         .and_then(|s| {
             let start = chrono::DateTime::parse_from_rfc3339(&s).ok()?;
             let end = chrono::DateTime::parse_from_rfc3339(&now).ok()?;
-            Some((end - start).num_seconds())
+            Some(0.max((end - start).num_seconds()))
         })
         .unwrap_or(0);
 
@@ -261,7 +261,7 @@ pub fn complete_rest(db: State<Database>, set_id: String) -> Result<(), String> 
         .and_then(|s| {
             let start = chrono::DateTime::parse_from_rfc3339(&s).ok()?;
             let end = chrono::DateTime::parse_from_rfc3339(&now).ok()?;
-            Some((end - start).num_seconds())
+            Some(0.max((end - start).num_seconds()))
         })
         .unwrap_or(0);
 

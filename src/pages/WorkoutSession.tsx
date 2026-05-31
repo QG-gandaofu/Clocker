@@ -67,7 +67,7 @@ export default function WorkoutSessionPage() {
   const [paused, setPaused] = useState(false);
   const [pausedRestRemaining, setPausedRestRemaining] = useState(0);
   const [progressWidth, setProgressWidth] = useState(0);
-  const [setInfo, setSetInfo] = useState<{ exerciseName: string; setNumber: number; duration: number; restActual?: number } | null>(null);
+  const [setInfo, setSetInfo] = useState<{ exerciseName: string; repsPerSet: number; setNumber: number; duration: number; restActual?: number } | null>(null);
 
   const exerciseTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const beepedRef = useRef(false);
@@ -668,7 +668,7 @@ export default function WorkoutSessionPage() {
                   background: bg, color: fg,
                 }} onClick={() => {
                   if (set?.duration_seconds != null) {
-                    setSetInfo({ exerciseName: ex.exercise_name, setNumber: si + 1, duration: set.duration_seconds, restActual: set.rest_seconds_actual ?? undefined });
+                    setSetInfo({ exerciseName: ex.exercise_name, repsPerSet: ex.reps_per_set, setNumber: si + 1, duration: set.duration_seconds, restActual: set.rest_seconds_actual ?? undefined });
                   }
                 }}>
                   {si + 1}
@@ -869,6 +869,10 @@ export default function WorkoutSessionPage() {
               {setInfo.exerciseName} · 第{setInfo.setNumber}组
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 14 }}>
+              <div style={{ display: "flex", justifyContent: "space-between" }}>
+                <span style={{ color: "var(--md-sys-color-on-surface-variant)" }}>个数</span>
+                <span style={{ fontWeight: 500 }}>{setInfo.repsPerSet} 个</span>
+              </div>
               <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <span style={{ color: "var(--md-sys-color-on-surface-variant)" }}>用时</span>
                 <span style={{ fontWeight: 500 }}>{formatTimer(setInfo.duration)}</span>

@@ -14,6 +14,7 @@ function ExerciseForm({
   onCancel: () => void;
 }) {
   const [name, setName] = useState(initial?.name ?? "");
+  const [note, setNote] = useState(initial?.note ?? "");
   const [weight, setWeight] = useState(initial?.weight ?? "");
   const [reps, setReps] = useState(String(initial?.reps_per_set ?? ""));
   const [sets, setSets] = useState(String(initial?.num_sets ?? ""));
@@ -23,7 +24,7 @@ function ExerciseForm({
     if (!name.trim() || !reps || !sets || !rest) return;
     onSave({
       name: name.trim(),
-      note: "",
+      note: note.trim(),
       weight: weight.trim(),
       reps_per_set: parseInt(reps),
       num_sets: parseInt(sets),
@@ -50,6 +51,13 @@ function ExerciseForm({
         onInput={(e: any) => setWeight(e.target.value)}
         style={{ width: "100%" }}
         supportingText="例如 20kg, 50lbs"
+      />
+
+      <md-outlined-text-field
+        label="备注（可选）"
+        value={note}
+        onInput={(e: any) => setNote(e.target.value)}
+        style={{ width: "100%" }}
       />
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>

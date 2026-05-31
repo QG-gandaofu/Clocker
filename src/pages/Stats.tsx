@@ -50,7 +50,13 @@ export default function Stats() {
         </button>
       </div>
 
-      {stats.length === 0 && <EmptyState type="stats" message="还没有训练数据，开始训练吧" />}
+      {stats.length === 0 && (
+        <EmptyState
+          type="stats"
+          message="还没有训练数据，开始训练吧"
+          action={{ label: "开始训练", onClick: () => navigate("/") }}
+        />
+      )}
 
       {stats.length > 0 && (
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>

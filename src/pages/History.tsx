@@ -39,15 +39,6 @@ export default function History() {
   const handleExport = async () => {
     setExporting(true);
     try {
-      // Show date filter if not already shown
-      if (!showDateFilter) {
-        const alreadyHasFilter = exportStart || exportEnd;
-        if (!alreadyHasFilter) {
-          setShowDateFilter(true);
-          setExporting(false);
-          return;
-        }
-      }
       const json = await exportData.all(
         exportStart || undefined,
         exportEnd || undefined,
@@ -69,6 +60,10 @@ export default function History() {
       console.error(e);
     }
     setExporting(false);
+  };
+
+  const toggleExportFilter = () => {
+    setShowDateFilter((prev) => !prev);
   };
 
   const handleDelete = async () => {
@@ -115,9 +110,9 @@ export default function History() {
                 <span className="material-symbols-outlined" style={{ fontSize: 18, marginRight: 4 }}>edit</span>
                 编辑
               </md-filled-tonal-button>
-              <md-filled-tonal-button onClick={handleExport} disabled={exporting} style={{ minWidth: 90 }}>
+              <md-filled-tonal-button onClick={toggleExportFilter} style={{ minWidth: 90 }}>
                 <span className="material-symbols-outlined" style={{ fontSize: 18, marginRight: 4 }}>download</span>
-                导出
+                {showDateFilter ? "取消" : "导出"}
               </md-filled-tonal-button>
             </>
           )}
