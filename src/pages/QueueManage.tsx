@@ -166,8 +166,8 @@ export default function QueueManage() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <h2 style={{ fontSize: 18, fontWeight: 500 }}>运动队列</h2>
+      <div className="section-header">
+        <div className="section-title">运动队列</div>
         <md-filled-tonal-button onClick={() => setShowCreate(true)} style={{ minWidth: 110 }}>
           <span slot="icon" className="material-symbols-outlined" style={{ fontSize: 18 }}>add</span>
           新建队列
@@ -178,17 +178,26 @@ export default function QueueManage() {
         <EmptyState type="queue" message="暂无运动队列，创建一个队列来按顺序做多个运动" />
       )}
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <div className="list-card">
         {queueList.map((q) => (
-          <div key={q.id} style={{
-            background: "var(--md-sys-color-surface-container)",
-            borderRadius: 12, padding: 16,
-            display: "flex", flexDirection: "column", gap: 8,
-          }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span style={{ fontWeight: 500 }}>{q.name}</span>
-              <div style={{ display: "flex", gap: 4 }}>
-                <md-filled-button onClick={() => startFromQueue(q.id)} style={{ minWidth: 90 }}>
+          <div key={q.id} style={{ borderBottom: queueList.indexOf(q) < queueList.length - 1 ? "1px solid var(--md-sys-color-outline-variant)" : "none" }}>
+            <div className="list-item" style={{ cursor: "default" }}>
+              <div className="list-item-content">
+                <div className="list-item-title">{q.name}</div>
+                <div className="list-item-desc" style={{ marginTop: 4, display: "flex", gap: 4, flexWrap: "wrap" }}>
+                  {q.exercises.map((ex) => (
+                    <span key={ex.id} style={{
+                      fontSize: 11, padding: "1px 6px", borderRadius: 4,
+                      background: "var(--md-sys-color-primary-container)",
+                      color: "var(--md-sys-color-on-primary-container)",
+                    }}>
+                      {ex.exercise_name}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div className="list-item-actions">
+                <md-filled-button onClick={() => startFromQueue(q.id)} style={{ minWidth: 80, height: 36 }}>
                   开始
                 </md-filled-button>
                 <md-icon-button onClick={() => deleteQueue(q.id)}>

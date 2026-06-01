@@ -349,8 +349,8 @@ export default function Exercises() {
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       {/* Exercise section */}
       <section>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-          <h2 style={{ fontSize: 18, fontWeight: 500 }}>运动项目</h2>
+        <div className="section-header">
+          <div className="section-title">运动项目</div>
           <md-filled-tonal-button onClick={() => setShowForm(true)} style={{ minWidth: 90 }}>
             <span slot="icon" className="material-symbols-outlined" style={{ fontSize: 18 }}>add</span>
             添加
@@ -361,27 +361,17 @@ export default function Exercises() {
           <EmptyState type="exercise" message="暂无运动项目，添加第一个吧" />
         )}
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <div className="list-card">
           {list.map((ex) => (
-            <div
-              key={ex.id}
-              style={{
-                background: "var(--md-sys-color-surface-container)",
-                borderRadius: 12,
-                padding: "12px 16px",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-              }}
-            >
-                <div>
-                  <div style={{ fontWeight: 500 }}>{ex.name}</div>
-                  <div style={{ fontSize: 13, color: "var(--md-sys-color-on-surface-variant)", marginTop: 4 }}>
-                    {ex.reps_per_set} 个 × {ex.num_sets} 组 · 休息 {ex.rest_seconds}秒
-                    {ex.weight && <span> · 重量 {ex.weight}</span>}
-                  </div>
+            <div key={ex.id} className="list-item">
+              <div className="list-item-content">
+                <div className="list-item-title">{ex.name}</div>
+                <div className="list-item-desc" style={{ marginTop: 2 }}>
+                  {ex.reps_per_set} 个 × {ex.num_sets} 组 · 休息 {ex.rest_seconds}秒
+                  {ex.weight && <span> · 重量 {ex.weight}</span>}
                 </div>
-              <div style={{ display: "flex", gap: 4 }}>
+              </div>
+              <div className="list-item-actions">
                 <md-icon-button onClick={() => navigate("/stats")}>
                   <span className="material-symbols-outlined">bar_chart</span>
                 </md-icon-button>
@@ -399,8 +389,8 @@ export default function Exercises() {
 
       {/* Queue section */}
       <section>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-          <h2 style={{ fontSize: 18, fontWeight: 500 }}>运动队列</h2>
+        <div className="section-header">
+          <div className="section-title">运动队列</div>
           <md-filled-tonal-button onClick={() => setShowQueueForm(true)} disabled={list.length === 0} style={{ minWidth: 110 }}>
             <span slot="icon" className="material-symbols-outlined" style={{ fontSize: 18 }}>add</span>
             新建队列
@@ -413,23 +403,19 @@ export default function Exercises() {
             message={list.length === 0 ? "请先添加运动项目" : '点击"新建队列"创建训练序列'}
           />
         ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <div className="list-card">
             {queueList.map((q) => (
-              <div key={q.id} style={{
-                background: "var(--md-sys-color-surface-container)",
-                borderRadius: 12, padding: 16,
-                display: "flex", flexDirection: "column", gap: 8,
-              }}>
+              <div key={q.id} className="list-item" style={{ flexDirection: "column", alignItems: "stretch", cursor: "default" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontWeight: 500 }}>{q.name}</span>
+                  <span className="list-item-title">{q.name}</span>
                   <md-icon-button onClick={() => deleteQueue(q.id)}>
                     <span className="material-symbols-outlined">delete</span>
                   </md-icon-button>
                 </div>
-                <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+                <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 4 }}>
                   {q.exercises.map((ex, i) => (
                     <span key={ex.id} style={{
-                      fontSize: 12, padding: "2px 8px", borderRadius: 4,
+                      fontSize: 11, padding: "2px 6px", borderRadius: 4,
                       background: "var(--md-sys-color-primary-container)",
                       color: "var(--md-sys-color-on-primary-container)",
                     }}>
@@ -447,19 +433,12 @@ export default function Exercises() {
       {(showForm || editing || showQueueForm) && (
         <div
           ref={overlayRef}
-          style={{
-            position: "fixed", inset: 0, background: "rgba(0,0,0,0.4)",
-            display: "flex", alignItems: "flex-end", zIndex: 100,
-          }}
+          className="sheet-overlay"
           onClick={closeAll}
         >
           <div
             ref={bottomRef}
-            style={{
-              background: "var(--md-sys-color-surface)", borderRadius: "16px 16px 0 0",
-              width: "100%", maxWidth: 480, margin: "0 auto",
-              maxHeight: "90dvh", overflowY: "auto",
-            }}
+            className="sheet"
             onClick={(e) => e.stopPropagation()}
           >
             {showQueueForm ? (

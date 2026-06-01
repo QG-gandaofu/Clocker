@@ -92,8 +92,8 @@ export default function History() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <h2 style={{ fontSize: 18, fontWeight: 500 }}>训练记录</h2>
+      <div className="section-header">
+        <div className="section-title">训练记录</div>
         <div style={{ display: "flex", gap: 8 }}>
           {editing ? (
             <>
@@ -122,11 +122,7 @@ export default function History() {
       {sessions.length === 0 && <EmptyState type="history" message="暂无训练记录" />}
 
       {(showDateFilter || exportStart || exportEnd) && (
-        <div style={{
-          background: "var(--md-sys-color-surface-container)",
-          borderRadius: 12, padding: 16,
-          display: "flex", flexDirection: "column", gap: 12,
-        }}>
+        <div className="card" style={{ flexDirection: "column", alignItems: "stretch", gap: 12 }}>
           <div style={{ display: "flex", gap: 12 }}>
             <md-outlined-text-field
               label="开始日期"
@@ -159,17 +155,12 @@ export default function History() {
       )}
 
       {!editing ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <div className="list-card">
           {sessions.map((s) => (
             <div
               key={s.id}
+              className="list-item"
               onClick={() => showDetail(s.id)}
-              style={{
-                background: "var(--md-sys-color-surface-container)",
-                borderRadius: 12,
-                padding: 14,
-                cursor: "pointer",
-              }}
             >
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <div style={{ fontWeight: 500 }}>
@@ -235,17 +226,11 @@ export default function History() {
       )}
 
       {selectedSession && (
-        <div
-          style={{
-            position: "fixed", inset: 0, background: "rgba(0,0,0,0.4)",
-            display: "flex", alignItems: "flex-end", zIndex: 100,
-          }}
-          onClick={() => setSelectedSession(null)}
-        >
+        <div className="sheet-overlay" onClick={() => setSelectedSession(null)}>
           <div
             style={{
               background: "var(--md-sys-color-surface)",
-              borderRadius: "16px 16px 0 0",
+              borderRadius: "var(--radius-xl) var(--radius-xl) 0 0",
               width: "100%", maxWidth: 480, margin: "0 auto",
               maxHeight: "70vh", overflow: "auto",
               padding: 20,

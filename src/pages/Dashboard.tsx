@@ -99,69 +99,37 @@ export default function Dashboard() {
 
       {/* Today stats */}
       <section>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-          <div style={{
-            background: "var(--md-sys-color-surface-container)",
-            borderRadius: 16, padding: 16,
-          }}>
-            <span style={{ fontSize: 28, fontWeight: 700, color: "var(--md-sys-color-on-surface)" }}>
-              {formatTimer(todayStats.exercise)}
-            </span>
-            <div style={{ fontSize: 12, color: "var(--md-sys-color-on-surface-variant)", marginTop: 2 }}>
-              今日运动
-            </div>
+        <div className="stat-grid">
+          <div className="stat-card">
+            <div className="stat-value">{formatTimer(todayStats.exercise)}</div>
+            <div className="stat-label">今日运动</div>
           </div>
-          <div style={{
-            background: "var(--md-sys-color-surface-container)",
-            borderRadius: 16, padding: 16,
-          }}>
-            <span style={{ fontSize: 28, fontWeight: 700, color: "var(--md-sys-color-on-surface)" }}>
-              {todayStats.sessions}
-            </span>
-            <div style={{ fontSize: 12, color: "var(--md-sys-color-on-surface-variant)", marginTop: 2 }}>
-              今日训练
-            </div>
+          <div className="stat-card">
+            <div className="stat-value">{todayStats.sessions}</div>
+            <div className="stat-label">今日训练</div>
           </div>
-          <div style={{
-            background: "var(--md-sys-color-surface-container)",
-            borderRadius: 16, padding: 16,
-          }}>
-            <span style={{ fontSize: 28, fontWeight: 700, color: "var(--md-sys-color-on-surface)" }}>
-              {todayStats.sets}
-            </span>
-            <div style={{ fontSize: 12, color: "var(--md-sys-color-on-surface-variant)", marginTop: 2 }}>
-              今日组数
-            </div>
+          <div className="stat-card">
+            <div className="stat-value">{todayStats.sets}</div>
+            <div className="stat-label">今日组数</div>
           </div>
-          <div style={{
-            background: "var(--md-sys-color-surface-container)",
-            borderRadius: 16, padding: 16,
-          }}>
-            <span style={{ fontSize: 28, fontWeight: 700, color: "var(--md-sys-color-on-surface)" }}>
-              {formatTimer(todayStats.rest)}
-            </span>
-            <div style={{ fontSize: 12, color: "var(--md-sys-color-on-surface-variant)", marginTop: 2 }}>
-              今日休息
-            </div>
+          <div className="stat-card">
+            <div className="stat-value">{formatTimer(todayStats.rest)}</div>
+            <div className="stat-label">今日休息</div>
           </div>
         </div>
       </section>
 
-      {/* Mode selection + content - fixed height container */}
-      <section style={{ minHeight: 280 }}>
+      {/* Mode selection + content */}
+      <section>
         {/* Mode selection */}
         {mode === null && (
-          <div style={{ minHeight: 280 }}>
-            <h2 style={{ fontSize: 16, fontWeight: 500, marginBottom: 12 }}>选择训练模式</h2>
+          <div>
+            <div className="section-title" style={{ marginBottom: 12 }}>选择训练模式</div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
               <div
                 onClick={() => setMode("single")}
-                style={{
-                  background: "var(--md-sys-color-surface-container)",
-                  borderRadius: 16, padding: 20, cursor: "pointer",
-                  display: "flex", flexDirection: "column", alignItems: "center", gap: 8,
-                  border: "1px solid var(--md-sys-color-outline-variant)",
-                }}
+                className="card"
+                style={{ flexDirection: "column", gap: 8, padding: 20, cursor: "pointer" }}
               >
                 <span className="material-symbols-outlined" style={{ fontSize: 36, color: "var(--md-sys-color-primary)" }}>
                   fitness_center
@@ -173,12 +141,8 @@ export default function Dashboard() {
               </div>
               <div
                 onClick={() => { setMode("queue"); load(); }}
-                style={{
-                  background: "var(--md-sys-color-surface-container)",
-                  borderRadius: 16, padding: 20, cursor: "pointer",
-                  display: "flex", flexDirection: "column", alignItems: "center", gap: 8,
-                  border: "1px solid var(--md-sys-color-outline-variant)",
-                }}
+                className="card"
+                style={{ flexDirection: "column", gap: 8, padding: 20, cursor: "pointer" }}
               >
                 <span className="material-symbols-outlined" style={{ fontSize: 36, color: "var(--md-sys-color-tertiary)" }}>
                   playlist_play
@@ -194,9 +158,9 @@ export default function Dashboard() {
 
         {/* Queue mode */}
         {mode === "queue" && (
-          <div style={{ minHeight: 280 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-              <h2 style={{ fontSize: 16, fontWeight: 500 }}>选择队列</h2>
+          <div>
+            <div className="section-header">
+              <div className="section-title">选择队列</div>
               <div style={{ display: "flex", gap: 8 }}>
                 <md-filled-tonal-button onClick={() => navigate("/exercises")} style={{ minWidth: 90 }}>管理</md-filled-tonal-button>
                 <md-filled-tonal-button onClick={() => setMode(null)} style={{ minWidth: 90 }}>返回</md-filled-tonal-button>
@@ -210,28 +174,26 @@ export default function Dashboard() {
                 action={{ label: "新建队列", onClick: () => navigate("/exercises") }}
               />
             ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <div className="list-card">
                 {queueList.map((q) => (
-                  <div key={q.id} style={{
-                    background: "var(--md-sys-color-surface-container)",
-                    borderRadius: 12, padding: 16,
-                    display: "flex", flexDirection: "column", gap: 8,
-                    cursor: "pointer",
-                  }} onClick={() => goToQueueReady(q.id)}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                      <span style={{ fontWeight: 500 }}>{q.name}</span>
+                  <div key={q.id} className="list-item" onClick={() => goToQueueReady(q.id)}>
+                    <div className="list-item-content">
+                      <div className="list-item-title">{q.name}</div>
+                      <div className="list-item-desc" style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 4 }}>
+                        {q.exercises.map((ex) => (
+                          <span key={ex.id} style={{
+                            fontSize: 11, padding: "2px 6px", borderRadius: 4,
+                            background: "var(--md-sys-color-primary-container)",
+                            color: "var(--md-sys-color-on-primary-container)",
+                          }}>
+                            {ex.exercise_name}
+                          </span>
+                        ))}
+                      </div>
                     </div>
-                    <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
-                      {q.exercises.map((ex) => (
-                        <span key={ex.id} style={{
-                          fontSize: 12, padding: "2px 8px", borderRadius: 4,
-                          background: "var(--md-sys-color-primary-container)",
-                          color: "var(--md-sys-color-on-primary-container)",
-                        }}>
-                          {ex.exercise_name}
-                        </span>
-                      ))}
-                    </div>
+                    <span className="material-symbols-outlined" style={{ fontSize: 20, color: "var(--md-sys-color-on-surface-variant)" }}>
+                      chevron_right
+                    </span>
                   </div>
                 ))}
               </div>
@@ -241,9 +203,9 @@ export default function Dashboard() {
 
         {/* Single exercise mode */}
         {mode === "single" && (
-          <div style={{ minHeight: 280 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-              <h2 style={{ fontSize: 16, fontWeight: 500 }}>选择运动项目</h2>
+          <div>
+            <div className="section-header">
+              <div className="section-title">选择运动项目</div>
               <md-filled-tonal-button onClick={() => setMode(null)} style={{ minWidth: 90 }}>返回</md-filled-tonal-button>
             </div>
 
@@ -254,22 +216,13 @@ export default function Dashboard() {
                 action={{ label: "添加运动项目", onClick: () => navigate("/exercises") }}
               />
             ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <div className="list-card">
                 {exerciseList.map((ex) => (
-                  <div
-                    key={ex.id}
-                    onClick={() => goToReady(ex.id)}
-                    style={{
-                      display: "flex", alignItems: "center", gap: 12,
-                      padding: "14px 16px", borderRadius: 12,
-                      background: "var(--md-sys-color-surface-container)",
-                      cursor: "pointer",
-                    }}
-                  >
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 500 }}>{ex.name}</div>
-                      <div style={{ fontSize: 12, color: "var(--md-sys-color-on-surface-variant)", marginTop: 2 }}>
-                        {ex.reps_per_set} 个 × {ex.num_sets} 组 · 组间休息 {ex.rest_seconds}秒
+                  <div key={ex.id} className="list-item" onClick={() => goToReady(ex.id)}>
+                    <div className="list-item-content">
+                      <div className="list-item-title">{ex.name}</div>
+                      <div className="list-item-desc">
+                        {ex.reps_per_set} 个 × {ex.num_sets} 组 · 组休 {ex.rest_seconds}秒
                       </div>
                     </div>
                     <span className="material-symbols-outlined" style={{ fontSize: 20, color: "var(--md-sys-color-on-surface-variant)" }}>

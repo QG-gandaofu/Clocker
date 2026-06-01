@@ -59,28 +59,22 @@ export default function Stats() {
       )}
 
       {stats.length > 0 && (
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
-        <div style={{
-          background: "var(--md-sys-color-surface-container)", borderRadius: 12, padding: 12, textAlign: "center",
-        }}>
-          <div style={{ fontSize: 22, fontWeight: 700 }}>{stats.length}</div>
-          <div style={{ fontSize: 12, color: "var(--md-sys-color-on-surface-variant)" }}>运动种类</div>
+      <div className="stat-grid" style={{ gridTemplateColumns: "1fr 1fr 1fr" }}>
+        <div className="stat-card" style={{ textAlign: "center" }}>
+          <div className="stat-value">{stats.length}</div>
+          <div className="stat-label">运动种类</div>
         </div>
-        <div style={{
-          background: "var(--md-sys-color-surface-container)", borderRadius: 12, padding: 12, textAlign: "center",
-        }}>
-          <div style={{ fontSize: 22, fontWeight: 700 }}>
+        <div className="stat-card" style={{ textAlign: "center" }}>
+          <div className="stat-value">
             {stats.reduce((s, c) => s + c.total_sessions, 0)}
           </div>
-          <div style={{ fontSize: 12, color: "var(--md-sys-color-on-surface-variant)" }}>总训练次数</div>
+          <div className="stat-label">总训练次数</div>
         </div>
-        <div style={{
-          background: "var(--md-sys-color-surface-container)", borderRadius: 12, padding: 12, textAlign: "center",
-        }}>
-          <div style={{ fontSize: 22, fontWeight: 700 }}>
+        <div className="stat-card" style={{ textAlign: "center" }}>
+          <div className="stat-value">
             {formatDuration(stats.reduce((s, c) => s + c.total_exercise_seconds, 0))}
           </div>
-          <div style={{ fontSize: 12, color: "var(--md-sys-color-on-surface-variant)" }}>总运动时长</div>
+          <div className="stat-label">总运动时长</div>
         </div>
       </div>
       )}
@@ -136,36 +130,26 @@ export default function Stats() {
       )}
 
       {/* Detail list */}
-      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        <h3 style={{ fontSize: 14, fontWeight: 500, color: "var(--md-sys-color-on-surface-variant)" }}>
-          各项目详情
-        </h3>
-        {stats.map((s, idx) => {
+      <div className="list-card">
+        <div style={{ padding: "14px 16px", borderBottom: "1px solid var(--md-sys-color-outline-variant)" }}>
+          <div className="list-item-title" style={{ fontSize: "0.875rem" }}>各项目详情</div>
+        </div>
+        {stats.map((s, _idx) => {
           const avgDurationPerSet = s.total_sets > 0 ? Math.round(s.total_exercise_seconds / s.total_sets) : 0;
           const avgRestPerSet = s.total_sets > 0 ? Math.round(s.total_rest_seconds / s.total_sets) : 0;
           return (
-          <div key={s.exercise_id} style={{
-            background: "var(--md-sys-color-surface-container)",
-            borderRadius: 12, padding: 12,
-            display: "flex", justifyContent: "space-between", alignItems: "center",
-          }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-              <div style={{
-                width: 4, height: 32, borderRadius: 2,
-                background: colors[idx % colors.length],
-              }} />
-              <div>
-                <div style={{ fontWeight: 500 }}>{s.exercise_name}</div>
-                <div style={{ fontSize: 12, color: "var(--md-sys-color-on-surface-variant)" }}>
-                  {s.total_sessions} 次训练 · {s.total_sets} 组完成
-                </div>
+          <div key={s.exercise_id} className="list-item">
+            <div className="list-item-content">
+              <div className="list-item-title">{s.exercise_name}</div>
+              <div className="list-item-desc">
+                {s.total_sessions} 次训练 · {s.total_sets} 组完成
               </div>
             </div>
-            <div style={{ textAlign: "right" }}>
-              <div style={{ fontWeight: 500, fontSize: 14 }}>
+            <div style={{ textAlign: "right", flexShrink: 0 }}>
+              <div style={{ fontWeight: 500, fontSize: "0.875rem" }}>
                 {formatDuration(s.total_exercise_seconds)}
               </div>
-              <div style={{ fontSize: 11, color: "var(--md-sys-color-on-surface-variant)", lineHeight: 1.4 }}>
+              <div style={{ fontSize: "0.6875rem", color: "var(--md-sys-color-on-surface-variant)", lineHeight: 1.4 }}>
                 均组 {formatDuration(avgDurationPerSet)}<br />
                 均休 {formatDuration(avgRestPerSet)}
               </div>
